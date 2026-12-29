@@ -1,6 +1,7 @@
 export interface BaseComment {
   id: string
   author_id: string
+  author_username?: string // Set By Backend
   parent_id: string
   body: string
   created_at: string

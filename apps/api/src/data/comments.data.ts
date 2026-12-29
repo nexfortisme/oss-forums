@@ -3,7 +3,11 @@ import { db } from "../persistance/database"
 
 // Get By ID
 export const getCommentById = (commentId: string): PostComments | null => {
-  const comment = db.query('SELECT * FROM comments WHERE id = ? AND deleted = FALSE').get(commentId)
+  const comment = db
+    .query(
+      'SELECT c.*, (SELECT u.username FROM users u WHERE u.id = c.author_id) AS author_username FROM comments c WHERE c.id = ? AND c.deleted = FALSE',
+    )
+    .get(commentId)
   if (!comment) {
     return null
   }
@@ -36,5 +40,9 @@ export const deletePostComment = (commentId: string) => {
 }
 
 export const getPostComments = (postId: string) => {
-  return db.query('SELECT * FROM comments WHERE post_id = ? AND deleted = FALSE ORDER BY created_at ASC').all(postId)
+  return db
+    .query(
+      'SELECT c.*, (SELECT u.username FROM users u WHERE u.id = c.author_id) AS author_username FROM comments c WHERE c.post_id = ? AND c.deleted = FALSE ORDER BY c.created_at ASC',
+    )
+    .all(postId)
 }

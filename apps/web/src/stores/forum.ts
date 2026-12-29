@@ -29,7 +29,7 @@ const adaptPost = (raw: any): Post => {
     channelId: raw.channel_id,
     title: raw.title ?? undefined,
     body: raw.body,
-    author: raw.author_id,
+    author: raw.author_username ?? raw.author_id,
     createdAt: raw.created_at,
   }
   if (raw.moderation_status === 'removed') {
@@ -50,7 +50,7 @@ const adaptComment = (raw: any): Comment => {
     postId: raw.post_id,
     parentId: raw.parent_id ?? undefined,
     body: raw.body,
-    author: raw.author_id,
+    author: raw.author_username ?? raw.author_id,
     createdAt: raw.created_at,
   }
   if (raw.moderation_status === 'removed') {

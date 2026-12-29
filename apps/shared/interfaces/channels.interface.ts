@@ -10,6 +10,7 @@ export interface Channel {
   guidelines: string[];
 
   errors?: string;
+  post_count?: number;
 }
 
 

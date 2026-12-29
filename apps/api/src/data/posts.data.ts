@@ -18,20 +18,24 @@ export const createPost = async (post: Post) => {
 }
 
 // Get All For Channel
-export const getAllPostsForChannel = async (channelName: string) => {
+export const getAllPostsForChannel = async (channelName: string): Promise<Post[] | null> => {
   const channel = await getChannelByName(channelName)
   if (!channel) {
     return null
   }
   const posts = await db
-    .query('SELECT * FROM posts WHERE channel_id = ? AND deleted = FALSE ORDER BY created_at DESC')
+    .query('SELECT p.*, (SELECT u.username FROM users u WHERE u.id = p.author_id) AS author_username, (SELECT COUNT(*) FROM comments c WHERE c.post_id = p.id AND c.deleted = FALSE) AS comment_count FROM posts p WHERE p.channel_id = ? AND p.deleted = FALSE ORDER BY p.created_at DESC')
     .all(channel.id)
-  return posts
+  return posts as Post[]
 }
 
 // Get By ID
 export const getPostById = async (postId: string): Promise<Post | null> => {
-  const post = await db.query('SELECT * FROM posts WHERE id = ? AND deleted = FALSE').get(postId)
+  const post = await db
+    .query(
+      'SELECT p.*, (SELECT u.username FROM users u WHERE u.id = p.author_id) AS author_username FROM posts p WHERE p.id = ? AND p.deleted = FALSE',
+    )
+    .get(postId)
 
   if (!post) {
     return null

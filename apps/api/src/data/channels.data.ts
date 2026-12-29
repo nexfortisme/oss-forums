@@ -17,7 +17,7 @@ const getChannelById = async (channelId: string): Promise<Channel | null> => {
 
 export const getChannelByName = async (channelName: string): Promise<Channel | null> => {
   const channel = await db
-    .query('SELECT * FROM channels WHERE name = ? AND deleted = FALSE')
+    .query('SELECT c.*, (SELECT COUNT(*) FROM posts p WHERE p.channel_id = c.id AND p.deleted = FALSE) as post_count FROM channels c WHERE c.name = ? AND c.deleted = FALSE')
     .get(channelName)
 
   if (!channel) {
@@ -96,9 +96,9 @@ export const deleteChannel = async (channelId: string) => {
   return true
 }
 
-export const getAllChannels = async () => {
-  const channels = await db.query('SELECT * FROM channels WHERE deleted = FALSE').all()
-  return channels
+export const getAllChannels = async (): Promise<Channel[] | null> => {
+  const channels = await db.query('SELECT c.*, (SELECT COUNT(*) FROM posts p WHERE p.channel_id = c.id AND p.deleted = FALSE) as post_count FROM channels c WHERE c.deleted = FALSE').all()
+  return channels as Channel[]
 }
 
 export const getChannelInformation = async (channelName: string) => {
